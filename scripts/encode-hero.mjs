@@ -1,7 +1,8 @@
 // Re-encodes the hero film from the untouched source in media-originals/hero/source.mp4
 // (kept outside public/ so it is never served, and git-ignored).
 //   hero.mp4        H.264, full 1920px, no audio, faststart (plays everywhere)
-//   hero-mobile.mp4 H.264, 1280px, for phones
+//   hero-portrait.mp4 H.264, the middle 720x1080 at full source sharpness, for phones held upright
+//   hero-mobile.mp4 H.264, 1280px, for phones on their side
 //   hero-poster.jpg the real first frame (1920px), so the still and the film match
 // Usage: node scripts/encode-hero.mjs   (needs the ffmpeg-static dev dependency, takes a minute or two)
 //
@@ -64,11 +65,12 @@ try {
     "-movflags", "+faststart", join(out, name)]);
   await Promise.all([
     h264("format=yuv420p", "23", 6000, "hero.mp4"),
-    // Phones: HeroVideo.tsx serves this under 768px wide.
+    // Phones: HeroVideo.tsx picks one of these under 768px wide.
+    h264("crop=720:1080,format=yuv420p", "25", 2600, "hero-portrait.mp4"),
     h264("scale=1280:-2:flags=lanczos,format=yuv420p", "26", 2400, "hero-mobile.mp4"),
   ]);
   run(["-i", master, "-frames:v", "1", "-q:v", "2", join(out, "hero-poster.jpg")]);
-  ["hero.mp4", "hero-mobile.mp4", "hero-poster.jpg"].forEach(kb);
+  ["hero.mp4", "hero-portrait.mp4", "hero-mobile.mp4", "hero-poster.jpg"].forEach(kb);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
