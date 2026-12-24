@@ -39,9 +39,9 @@ export default function Gallery() {
             <h2 className="text-[38px] leading-[1.08] tracking-[-0.015em] text-on-dark md:text-[56px]">The place, in light</h2>
           </Reveal>
           {/* Masonry at every size: the page only ever scrolls vertically. Heights come from each photo's real ratio. */}
-          <div className="columns-1 gap-4 md:columns-2 lg:columns-3 lg:gap-6">
+          <div className="columns-2 gap-3 md:gap-4 lg:columns-3 lg:gap-6">
             {images.map((im, i) => (
-              <ClipReveal key={im.src} delay={(i % 3) * 0.06} className="mb-4 break-inside-avoid lg:mb-6">
+              <ClipReveal key={im.src} delay={(i % 3) * 0.06} className="mb-3 break-inside-avoid md:mb-4 lg:mb-6">
                 <button
                   type="button"
                   aria-label={label(im, i)}
@@ -53,7 +53,7 @@ export default function Gallery() {
                     alt=""
                     width={im.width}
                     height={im.height}
-                    sizes="(min-width: 1200px) 363px, (min-width: 1024px) 30vw, (min-width: 768px) 46vw, 100vw"
+                    sizes="(min-width: 1200px) 363px, (min-width: 1024px) 30vw, 46vw"
                     loading="lazy"
                     className="h-auto w-full transition-transform duration-[600ms] ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />

@@ -9,7 +9,7 @@ type Ctx = { push: (href: string) => void };
 const PageTransitionContext = createContext<Ctx>({ push: (href) => { window.location.assign(href); } });
 export const usePageTransition = () => useContext(PageTransitionContext);
 
-type LenisLike = { scrollTo: (y: number, o?: { immediate?: boolean }) => void };
+type LenisLike = { scrollTo: (y: number | HTMLElement, o?: { immediate?: boolean }) => void };
 const lenis = () => (window as unknown as { __lenis?: LenisLike }).__lenis;
 
 /** Teal curtain that covers upward, swaps the route, then reveals upward. */
@@ -41,13 +41,15 @@ export default function PageTransition({ children }: { children: React.ReactNode
     if (!el) return;
     window.clearTimeout(failsafe.current);
     pending.current = false;
-    window.scrollTo(0, 0);
-    lenis()?.scrollTo(0, { immediate: true });
+    // A link such as /#rooms from another page lands on its section, everything else at the top.
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+    lenis()?.scrollTo(target ?? 0, { immediate: true });
     raf.current = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
       tween.current = gsap.to(el, {
         yPercent: -100,
-        duration: 0.7,
+        duration: 0.5,
         ease: "power3.inOut",
         onComplete: reset,
       });
@@ -63,11 +65,12 @@ export default function PageTransition({ children }: { children: React.ReactNode
       return;
     }
     busy.current = true;
+    router.prefetch(href); // load the next page while the curtain covers this one
     gsap.set(el, { yPercent: 100, visibility: "visible" });
     el.style.pointerEvents = "auto";
     tween.current = gsap.to(el, {
       yPercent: 0,
-      duration: 0.7,
+      duration: 0.4,
       ease: "power3.inOut",
       onComplete: () => {
         pending.current = true;

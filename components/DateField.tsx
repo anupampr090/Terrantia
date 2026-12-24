@@ -5,6 +5,9 @@ import { DayPicker } from "react-day-picker";
 import { X } from "lucide-react";
 import "react-day-picker/style.css";
 
+type LenisLike = { stop: () => void; start: () => void };
+const lenis = () => (window as unknown as { __lenis?: LenisLike }).__lenis;
+
 export function toISO(d: Date) {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
@@ -41,6 +44,7 @@ export default function DateRangeFields({ checkIn, checkOut, onChange, invalid, 
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    lenis()?.stop();
     panel.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { e.stopPropagation(); setOpen(null); return; }
@@ -57,6 +61,7 @@ export default function DateRangeFields({ checkIn, checkOut, onChange, invalid, 
     return () => {
       document.removeEventListener("keydown", onKey, true);
       document.body.style.overflow = prevOverflow;
+      lenis()?.start();
       opener.current?.focus();
     };
   }, [open]);
@@ -134,7 +139,8 @@ export default function DateRangeFields({ checkIn, checkOut, onChange, invalid, 
               aria-modal="true"
               aria-label={open === "in" ? "Choose check-in date" : "Choose check-out date"}
               tabIndex={-1}
-              className="relative max-h-[92dvh] w-full overflow-auto rounded-t-2xl bg-canvas p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink shadow-2xl outline-none md:w-auto md:rounded-2xl md:p-6"
+              data-lenis-prevent
+              className="relative max-h-[92dvh] w-full overflow-auto overscroll-contain rounded-t-2xl bg-canvas p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink shadow-2xl outline-none md:w-auto md:rounded-2xl md:p-6"
               style={
                 {
                   "--rdp-accent-color": "var(--color-accent)",

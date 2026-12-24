@@ -52,10 +52,13 @@
   html { accent-color: var(--color-accent); caret-color: var(--color-accent); scrollbar-color: var(--color-accent) var(--color-surface); }
 }
 
-section[id] { scroll-margin-top: 80px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary, select, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+section[id] { scroll-margin-top: 64px; }
+@media (min-width: 768px) { section[id] { scroll-margin-top: 80px; } }
 .container-x { max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
 @media (min-width: 768px) { .container-x { padding-inline: 32px; } }
-.section-pad { padding: 96px 0; }
+.section-pad { padding: 72px 0; }
 @media (min-width: 768px) { .section-pad { padding: 160px 0; } }
 .eyebrow { display:block; font: 500 12px/1.4 var(--font-inter); letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 16px; }
 .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; border-radius:8px; font:500 15px/1 var(--font-inter); text-decoration:none; border:1px solid transparent; cursor:pointer; }
@@ -78,6 +81,9 @@ section[id] { scroll-margin-top: 80px; }
   --rdp-range_end-color: var(--color-on-accent);
   --rdp-range_middle-color: var(--color-ink);
   --rdp-today-color: var(--color-accent);
+  /* 44px cells, shrinking only on phones too narrow to fit seven of them */
+  --rdp-day-width: min(44px, calc((100vw - 64px) / 7));
+  --rdp-day_button-width: min(42px, calc((100vw - 64px) / 7));
 }
 
 /* Reveal: hidden only once JS has set .js, and never under reduced motion */

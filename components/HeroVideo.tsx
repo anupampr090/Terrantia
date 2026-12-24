@@ -1,66 +1,68 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 type Conn = { saveData?: boolean; effectiveType?: string };
 
 /**
- * Poster always renders. The film mounts only when motion is allowed and the visitor has not asked
- * to save data (or is on a 2G connection). Phones get the lighter 1280px file.
+ * Poster always renders. The film mounts once the page has loaded, and only when motion is allowed and the
+ * visitor has not asked to save data (or is on a 2G connection). Phones get the lighter 1280px file.
+ * It fades in over the poster when it really plays, and stops decoding while the hero is off screen.
  */
 export default function HeroVideo() {
-  const [play, setPlay] = useState(false);
-  const [src, setSrc] = useState("/media/hero/hero.mp4");
+  const [src, setSrc] = useState<string | null>(null);
+  const [showing, setShowing] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const small = window.matchMedia("(max-width: 767px)");
-    const on = () => {
+    const choose = () => {
       const conn = (navigator as Navigator & { connection?: Conn }).connection;
       const frugal = !!conn && (conn.saveData === true || /2g/.test(conn.effectiveType ?? ""));
-      setSrc(small.matches ? "/media/hero/hero-mobile.mp4" : "/media/hero/hero.mp4");
-      setPlay(!mq.matches && !frugal);
+      setShowing(false);
+      if (mq.matches || frugal) setSrc(null);
+      else setSrc(small.matches ? "/media/hero/hero-mobile.mp4" : "/media/hero/hero.mp4");
     };
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
+    // The film is megabytes: let the fonts, the poster and the scripts finish first.
+    let raf = 0;
+    if (document.readyState === "complete") raf = requestAnimationFrame(choose);
+    else window.addEventListener("load", choose, { once: true });
+    mq.addEventListener("change", choose);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", choose);
+      mq.removeEventListener("change", choose);
+    };
   }, []);
 
-  // Once the next section has covered the pinned hero, stop decoding the film (frees the main thread and GPU
-  // during fast scrolling) and resume when the hero comes back into view.
   useEffect(() => {
     const v = video.current;
-    if (!play || !v) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const st = ScrollTrigger.create({
-      trigger: "#top",
-      start: "top top",
-      end: () => "+=" + Math.round(window.innerHeight * 1.15),
-      onLeave: () => v.pause(),
-      onEnterBack: () => { v.play().catch(() => {}); },
+    if (!v) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {}); // refused in low power mode: the poster stays
+      else v.pause();
     });
-    return () => st.kill();
-  }, [play, src]);
+    io.observe(v);
+    return () => io.disconnect();
+  }, [src]);
+
   return (
     <>
-      <Image src="/media/hero/hero-poster.jpg" alt="" fill priority sizes="100vw" className="object-cover" />
-      {play && (
+      <Image src="/media/hero/hero-poster.jpg" alt="" fill preload sizes="100vw" className="object-cover" />
+      {src && (
         <video
           ref={video}
           key={src}
-          className="absolute inset-0 h-full w-full object-cover"
-          poster="/media/hero/hero-poster.jpg"
+          src={src}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${showing ? "opacity-100" : "opacity-0"}`}
+          onPlaying={() => setShowing(true)}
           muted
           loop
-          autoPlay
           playsInline
-          preload="metadata"
+          preload="auto"
           aria-hidden="true"
-        >
-          <source src={src} type="video/mp4" />
-        </video>
+        />
       )}
     </>
   );

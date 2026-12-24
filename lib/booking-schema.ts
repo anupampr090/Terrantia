@@ -5,7 +5,14 @@ export const MAX_NIGHTS = 14;
 export const MAX_GUESTS = 5;
 
 const isoRe = /^\d{4}-\d{2}-\d{2}$/;
-const isoDate = z.string().regex(isoRe, "Choose a valid date.");
+/** True for a real calendar day. Rejects well-formed nonsense such as 2027-13-45 or 2027-02-31. */
+export function isRealDate(iso: string) {
+  if (!isoRe.test(iso)) return false;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;
+}
+
+const isoDate = z.string().refine(isRealDate, "Choose a valid date.");
 
 export function todayISO(now = new Date()) {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -29,8 +36,10 @@ export const stayShape = z.object({
 });
 
 function checkStay(v: { checkIn: string; checkOut: string }, ctx: z.RefinementCtx) {
-  if (!isoRe.test(v.checkIn) || !isoRe.test(v.checkOut)) return;
-  if (v.checkIn < todayISO()) {
+  if (!isRealDate(v.checkIn) || !isRealDate(v.checkOut)) return;
+  // The server's clock may already be on tomorrow for a guest further west, so it allows one day of slack.
+  const earliest = typeof window === "undefined" ? todayISO(new Date(Date.now() - 86400000)) : todayISO();
+  if (v.checkIn < earliest) {
     ctx.addIssue({ code: "custom", path: ["checkIn"], message: "Check-in cannot be in the past." });
   }
   const n = nightsBetween(v.checkIn, v.checkOut);

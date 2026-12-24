@@ -20,12 +20,13 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     // phone address bar show/hide must not re-run pinned layouts
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    const refresh = () => ScrollTrigger.refresh();
+    // Safe refresh: when the visitor is mid-scroll it waits until they stop, so re-measuring never causes a hitch.
+    const refresh = () => ScrollTrigger.refresh(true);
     window.addEventListener("load", refresh);
     document.fonts?.ready.then(refresh);
 
-    // Pinned sections measure their start and distance once. When the page height changes later
-    // (pin spacers mounting, images, fonts) their numbers go stale, so re-measure after it settles.
+    // Triggers measure their start and distance once. When the page height changes later
+    // (the desktop rooms stage mounting, an FAQ opening, fonts) re-measure after it settles.
     let lastH = document.documentElement.scrollHeight;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ro = new ResizeObserver(() => {
@@ -36,8 +37,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       }, 200);
     });
     ro.observe(document.body);
-    const late = [800, 2500].map((ms) => setTimeout(refresh, ms));
-    const stopWatching = () => { ro.disconnect(); clearTimeout(timer); late.forEach(clearTimeout); };
+    const stopWatching = () => { ro.disconnect(); clearTimeout(timer); };
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return () => { window.removeEventListener("load", refresh); stopWatching(); };

@@ -26,12 +26,12 @@ const NEXT_STEPS = [
 
 const HEADINGS = ["Choose your dates", "Choose a room", "Your details", "Review your request"];
 
-export default function BookingFlow({ initial, initialRoom = "" }: { initial: Stay; initialRoom?: BookingRoom["id"] | "" }) {
+export default function BookingFlow({ initial, initialRoom = "", offer = "" }: { initial: Stay; initialRoom?: BookingRoom["id"] | ""; offer?: string }) {
   const [step, setStep] = useState(0);
   const [stay, setStay] = useState<Stay>(initial);
   const [result, setResult] = useState<AvailabilityResult | null>(null);
   const [roomId, setRoomId] = useState<BookingRoom["id"] | "">("");
-  const [details, setDetails] = useState<GuestDetails>({ name: "", email: "", phone: "", requests: "" });
+  const [details, setDetails] = useState<GuestDetails>({ name: "", email: "", phone: "", requests: offer ? `Offer: ${offer}` : "" });
   const [reference, setReference] = useState("");
   const [copied, setCopied] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -92,10 +92,10 @@ export default function BookingFlow({ initial, initialRoom = "" }: { initial: St
   }
 
   return (
-    <main id="main" className="section-pad !pt-12 md:!pt-16">
+    <main id="main" className="section-pad !pt-8 md:!pt-16">
       <div className="container-x max-w-4xl">
         {!done && (
-          <div className="mb-10">
+          <div className="mb-8 md:mb-10">
             <StepIndicator current={step} />
           </div>
         )}
@@ -161,6 +161,8 @@ export default function BookingFlow({ initial, initialRoom = "" }: { initial: St
             <h1 id="step-heading" ref={headingRef} tabIndex={-1} className="mb-8 text-[38px] leading-[1.08] outline-none md:text-[56px]">
               {HEADINGS[step]}
             </h1>
+
+            {offer && step === 0 && <p className="mb-6 text-ink">Offer: {offer}. We will add it to your request.</p>}
 
             {step === 0 && (
               <StepDates

@@ -36,7 +36,7 @@ function ViewButton({ r, onOpen }: { r: Room; onOpen: (r: Room) => void }) {
 /** Default layout (phones, tablets, touch, reduced motion, no JS): a plain, stacked list. */
 function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
   return (
-    <div className="container-x space-y-20 md:space-y-32">
+    <div className="container-x space-y-14 md:space-y-32">
       {rooms.map((r) => (
         <Reveal as="article" key={r.id}>
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-[16/10]">
@@ -65,17 +65,21 @@ function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
   );
 }
 
-/** Pinned, scroll-driven layout. Desktop only: mounted on the client after the media query matches. */
+/**
+ * Scroll-driven layout. Desktop only: mounted on the client after the media query matches.
+ * The stage is held by CSS sticky, not a ScrollTrigger pin: the browser holds it in step with the scroll,
+ * so there is no jump when it locks or releases and no spacer that changes the page height.
+ */
 function Pinned({ onOpen }: { onOpen: (r: Room) => void }) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const total = rooms.length - FADE; // timeline length in segments, one viewport of scroll each
 
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
     gsap.registerPlugin(ScrollTrigger);
     const n = rooms.length;
-    const total = n - FADE; // timeline length in segments
     const ctx = gsap.context(() => {
       const layers = gsap.utils.toArray<HTMLElement>("[data-layer]", el);
       const inners = gsap.utils.toArray<HTMLElement>("[data-inner]", el);
@@ -89,12 +93,9 @@ function Pinned({ onOpen }: { onOpen: (r: Room) => void }) {
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          trigger: el,
+          trigger: wrap.current,
           start: "top top",
-          end: () => "+=" + total * window.innerHeight,
-          pin: true,
-          anticipatePin: 1,
-          refreshPriority: 20,
+          end: "bottom bottom",
           scrub: true, // Lenis already smooths; extra scrub lag made fast scrolling feel like it was catching up
           invalidateOnRefresh: true,
         },
@@ -117,11 +118,11 @@ function Pinned({ onOpen }: { onOpen: (r: Room) => void }) {
       ctx.revert();
       requestAnimationFrame(() => ScrollTrigger.refresh());
     };
-  }, []);
+  }, [total]);
 
   return (
-    <div ref={wrap}>
-      <div ref={stage} className="relative h-svh overflow-hidden bg-surface">
+    <div ref={wrap} style={{ height: `${(total + 1) * 100}svh` }}>
+      <div ref={stage} className="sticky top-0 h-svh overflow-hidden bg-surface">
         {/* Images */}
         <div className="absolute inset-y-0 left-0 w-7/12 overflow-hidden">
           {rooms.map((r) => (
@@ -204,10 +205,10 @@ export default function Rooms() {
   }, []);
 
   return (
-    <section id="rooms" aria-labelledby="rooms-title" className="relative z-10 bg-surface pt-24 md:pt-40">
+    <section id="rooms" aria-labelledby="rooms-title" className="relative z-10 bg-surface pt-18 md:pt-40">
       <div className="container-x">
         {/* padding lives on an inner element: .container-x is unlayered CSS and would override pb-* on itself */}
-        <div className="pb-16 md:pb-24">
+        <div className="pb-10 md:pb-24">
           <h2 ref={heading} id="rooms-title" className="text-[38px] leading-[1.08] tracking-[-0.015em] md:text-[56px]">
             {"Three ways to stay".split(" ").map((w, i) => (
               <span key={i} className="inline-block overflow-hidden pb-[0.12em] align-top">
@@ -222,7 +223,7 @@ export default function Rooms() {
       {pinned ? (
         <Pinned onOpen={setActive} />
       ) : (
-        <div className="pb-24 md:pb-40"><Stacked onOpen={setActive} /></div>
+        <div className="pb-18 md:pb-40"><Stacked onOpen={setActive} /></div>
       )}
       {active && createPortal(<RoomModal room={active} onClose={close} />, document.body)}
     </section>

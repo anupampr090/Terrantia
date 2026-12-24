@@ -11,6 +11,7 @@ export default function Lightbox({
   images, index, onClose, onIndex,
 }: { images: LightboxImage[]; index: number; onClose: () => void; onIndex: (i: number) => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const n = images.length;
   const prev = () => onIndex((index - 1 + n) % n);
   const next = () => onIndex((index + 1) % n);
@@ -50,6 +51,16 @@ export default function Lightbox({
       aria-modal="true"
       aria-label={`Gallery image ${index + 1} of ${n}`}
       onKeyDown={onKeyDown}
+      onTouchStart={(e) => { touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
+      onTouchEnd={(e) => {
+        // Swipe sideways to change photo. A mostly vertical drag or a pinch is ignored.
+        const from = touch.current;
+        touch.current = null;
+        if (!from) return;
+        const dx = e.changedTouches[0].clientX - from.x;
+        const dy = e.changedTouches[0].clientY - from.y;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-dark/95 p-4 md:p-10"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
@@ -70,7 +81,7 @@ export default function Lightbox({
           width={img.width}
           height={img.height}
           sizes="90vw"
-          className="h-auto max-h-[78vh] w-auto max-w-[88vw] rounded-xl object-contain"
+          className="h-auto max-h-[78svh] w-auto max-w-[88vw] rounded-xl object-contain"
         />
         <figcaption className="mt-4 text-center text-[15px] text-on-dark-muted" aria-live="polite">
           {img.alt} ({index + 1} of {n})

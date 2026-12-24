@@ -27,18 +27,6 @@ export default function Hero() {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Light scrub while the hero scrolls away. No pin: the page scrolls normally.
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-        })
-        .fromTo(media.current, { scale: 1 }, { scale: 1.06 }, 0)
-        .fromTo(dim.current, { opacity: 0 }, { opacity: 0.4 }, 0);
-
-      // Ken Burns on its own wrapper so it does not fight the scroll scale
-      gsap.fromTo(kb.current, { scale: 1 }, { scale: 1.06, duration: 14, ease: "none", yoyo: true, repeat: -1 });
-
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
       tl.fromTo(
         ".hero-word",
@@ -65,13 +53,31 @@ export default function Hero() {
         window.clearTimeout(timer);
       };
     }, root);
+    // Rescaling a playing full-screen film every frame is costly, so phones and tablets show it unscaled.
+    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (hover: hover)", () => {
+      // Light scrub while the hero scrolls away. No pin: the page scrolls normally.
+      gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+        })
+        .fromTo(media.current, { scale: 1 }, { scale: 1.06 }, 0)
+        .fromTo(dim.current, { opacity: 0 }, { opacity: 0.4 }, 0);
+
+      // Ken Burns on its own wrapper so it does not fight the scroll scale. Rests while the hero is off screen.
+      const drift = gsap.fromTo(kb.current, { scale: 1 }, { scale: 1.06, duration: 14, ease: "none", yoyo: true, repeat: -1 });
+      ScrollTrigger.create({
+        trigger: root.current, start: "top top", end: "bottom top",
+        onLeave: () => drift.pause(), onEnterBack: () => drift.resume(),
+      });
+    }, root);
     return () => mm.revert();
   }, []);
 
   return (
-    <header ref={root} id="top" className="relative flex min-h-[100dvh] items-end overflow-hidden bg-dark text-on-dark">
-      <div ref={media} className="absolute inset-0 will-change-transform">
-        <div ref={kb} className="absolute inset-0 will-change-transform">
+    <header ref={root} id="top" className="relative flex min-h-svh items-end overflow-hidden bg-dark text-on-dark">
+      <div ref={media} className="absolute inset-0 lg:will-change-transform">
+        <div ref={kb} className="absolute inset-0 lg:will-change-transform">
           <HeroVideo />
         </div>
       </div>

@@ -13,6 +13,8 @@ export default function CtaBand() {
   const [userPaused, setUserPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
+  const [inView, setInView] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const n = stories.length;
   const slide = useRef<HTMLDivElement>(null);
@@ -40,7 +42,13 @@ export default function CtaBand() {
 
   useEffect(() => () => { tween.current?.kill(); }, []);
 
-  const playing = !userPaused && !hover && !focus && !reduced;
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
+    if (root.current) io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
+
+  const playing = inView && !userPaused && !hover && !focus && !reduced;
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => go(1), 7000);
@@ -50,14 +58,14 @@ export default function CtaBand() {
   const icon = "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-on-accent text-on-accent hover:bg-accent-hover";
   const s = stories[i];
   return (
-    <section id="request" className="section-pad relative z-10 bg-accent text-center text-on-accent">
+    <section ref={root} id="request" className="section-pad relative z-10 bg-accent text-center text-on-accent">
       <div className="container-x">
         <div
           role="group"
           aria-roledescription="carousel"
           aria-label="Guest story (placeholder content)"
-          onMouseEnter={() => setHover(true)}
-          onMouseLeave={() => setHover(false)}
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(true); }} // a tap must not count as a lasting hover
+          onPointerLeave={() => setHover(false)}
           onFocus={() => setFocus(true)}
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false); }}
         >
@@ -85,7 +93,7 @@ export default function CtaBand() {
             </button>
           </div>
         </div>
-        <Reveal className="mt-24 md:mt-32">
+        <Reveal className="mt-16 md:mt-32">
           <h2 className="mb-4 text-[38px] leading-[1.08] tracking-[-0.015em] text-on-accent md:text-[56px]">Request your stay</h2>
           <p className="mb-8 text-on-accent">Send a request and our team will reply by email. No payment is taken.</p>
           <Magnetic>

@@ -47,7 +47,7 @@ export default function StepDetails({
       </div>
       <div>
         <label htmlFor="requests" className="field-label">Special requests (optional)</label>
-        <textarea id="requests" rows={4} className="field !h-auto py-3" {...register("requests")} {...props("requests")} />
+        <textarea id="requests" rows={4} className="field !h-auto !py-3" {...register("requests")} {...props("requests")} />
         <FieldError id="err-requests" message={errors.requests?.message} />
       </div>
       <div className="flex flex-wrap gap-3">

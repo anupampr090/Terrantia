@@ -64,6 +64,8 @@ export default function DateRangePicker({
     >
       <DayPicker
         mode="range"
+        min={1} // the first click sets check-in only, not a zero-night stay
+        resetOnSelect // a click on a finished range starts a new one
         numberOfMonths={months}
         selected={selected}
         defaultMonth={from ?? today}

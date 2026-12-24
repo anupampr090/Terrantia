@@ -54,7 +54,7 @@ export default function RoomModal({ room, onClose }: { room: Room; onClose: () =
         aria-modal="true"
         aria-labelledby="room-modal-title"
         data-lenis-prevent
-        className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto rounded-t-xl bg-canvas md:rounded-xl"
+        className="relative max-h-[92dvh] w-full max-w-[880px] overflow-y-auto overscroll-contain rounded-t-xl bg-canvas md:rounded-xl"
       >
         <button
           type="button"
