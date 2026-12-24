@@ -39,7 +39,7 @@ export default function Experiences() {
             className="object-cover object-[50%_70%]"
           />
         </ClipReveal>
-        <Reveal stagger className="mt-12 grid gap-10 md:mt-16 md:grid-cols-3 md:gap-8">
+        <Reveal stagger className="swipe-row mt-10 md:grid md:mt-16 md:grid-cols-3 md:gap-8">
           {activities.map(({ Icon, title, text }) => (
             <div key={title}>
               <Icon size={22} strokeWidth={1.5} aria-hidden="true" className="mb-4 text-accent" />

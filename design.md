@@ -84,7 +84,7 @@ The page alternates between these bands. No two adjacent bands may share a surfa
 | Hero | Video over dark scrim | The name as the headline, one short line and the date search, nothing else. Not pinned |
 | Proof strip | Canvas | Rating summary and two award slots, labelled sample until real |
 | Intro | Canvas | One large serif sentence, plain text with one short fade |
-| Rooms | Surface (seafoam) | Pinned scene on desktop only; stacked list elsewhere |
+| Rooms | Surface (seafoam) | Pinned scene on desktop only; stacked list on tablets; sideways swipe row on phones, as are offers, activities and facilities |
 | Dining | Canvas | Large photo beside text and icon rows |
 | Wellness | Surface (seafoam) | Mirrored composition |
 | Experiences | Canvas | One wide water panel and three activities |

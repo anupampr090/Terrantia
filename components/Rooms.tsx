@@ -33,10 +33,11 @@ function ViewButton({ r, onOpen }: { r: Room; onOpen: (r: Room) => void }) {
   );
 }
 
-/** Default layout (phones, tablets, touch, reduced motion, no JS): a plain, stacked list. */
+/** Default layout (tablets, touch, reduced motion, no JS): a plain, stacked list. Phones get a sideways row. */
 function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
   return (
-    <div className="container-x space-y-14 md:space-y-32">
+    <div className="container-x">
+      <div className="swipe-row md:space-y-32">
       {rooms.map((r) => (
         <Reveal as="article" key={r.id}>
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-[16/10]">
@@ -44,7 +45,7 @@ function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
               src={r.image}
               alt={r.alt}
               fill
-              sizes="(min-width: 1200px) 1136px, 100vw"
+              sizes="(min-width: 1200px) 1136px, (min-width: 768px) 100vw, 84vw"
               className="object-cover"
               style={{ objectPosition: r.position }}
             />
@@ -61,6 +62,7 @@ function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
           </div>
         </Reveal>
       ))}
+      </div>
     </div>
   );
 }

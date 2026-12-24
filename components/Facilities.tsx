@@ -34,7 +34,7 @@ export default function Facilities() {
             />
           </ClipReveal>
         </div>
-        <Reveal stagger className="grid gap-6 md:grid-cols-2">
+        <Reveal stagger className="swipe-row md:grid md:gap-6 md:grid-cols-2">
           {facilityGroups.map((group) => (
             <div key={group.id} className="rounded-xl border border-hairline bg-canvas p-6 md:p-8">
               <h3 className="mb-2 text-[28px] font-medium leading-[1.1] text-ink md:text-[32px]">{group.title}</h3>

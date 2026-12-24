@@ -12,7 +12,7 @@ export default function Offers() {
       <div className="container-x">
         <MaskHeading className="mb-4 text-[38px] leading-[1.08] tracking-[-0.015em] md:text-[56px]">Offers</MaskHeading>
         <PlaceholderNote className="mb-12 md:mb-16" text="Offers are samples until the resort sets them." />
-        <div className="grid gap-16 md:grid-cols-2 md:gap-x-12 lg:gap-x-20">
+        <div className="swipe-row md:grid md:gap-16 md:grid-cols-2 md:gap-x-12 lg:gap-x-20">
           {offers.map((o) => (
             <article key={o.id}>
               <ClipReveal className="aspect-[4/3]">
@@ -20,7 +20,7 @@ export default function Offers() {
                   src={o.image}
                   alt={o.alt}
                   fill
-                  sizes="(min-width: 1200px) 530px, (min-width: 768px) 45vw, 100vw"
+                  sizes="(min-width: 1200px) 530px, (min-width: 768px) 45vw, 84vw"
                   loading="lazy"
                   className="object-cover"
                 />
