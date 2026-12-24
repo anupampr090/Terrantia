@@ -13,7 +13,6 @@ const shadow = "[text-shadow:0_1px_12px_rgba(9,34,42,0.7),0_1px_3px_rgba(9,34,42
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const media = useRef<HTMLDivElement>(null);
-  const kb = useRef<HTMLDivElement>(null);
   const dim = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,13 +55,6 @@ export default function Hero() {
         })
         .fromTo(media.current, { scale: 1 }, { scale: 1.06 }, 0)
         .fromTo(dim.current, { opacity: 0 }, { opacity: 0.4 }, 0);
-
-      // Ken Burns on its own wrapper so it does not fight the scroll scale. Rests while the hero is off screen.
-      const drift = gsap.fromTo(kb.current, { scale: 1 }, { scale: 1.06, duration: 14, ease: "none", yoyo: true, repeat: -1 });
-      ScrollTrigger.create({
-        trigger: root.current, start: "top top", end: "bottom top",
-        onLeave: () => drift.pause(), onEnterBack: () => drift.resume(),
-      });
     }, root);
     return () => mm.revert();
   }, []);
@@ -70,9 +62,7 @@ export default function Hero() {
   return (
     <header ref={root} id="top" className="relative flex min-h-svh items-end overflow-hidden bg-dark text-on-dark">
       <div ref={media} className="absolute inset-0 lg:will-change-transform">
-        <div ref={kb} className="absolute inset-0 lg:will-change-transform">
-          <HeroVideo />
-        </div>
+        <HeroVideo />
       </div>
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,34,42,0.85),rgba(9,34,42,0.15)_65%),linear-gradient(90deg,rgba(9,34,42,0.6),rgba(9,34,42,0)_62%)]" />
       <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(20deg,rgba(9,34,42,0.55),rgba(9,34,42,0)_65%)] md:block lg:hidden" />
