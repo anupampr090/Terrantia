@@ -34,13 +34,14 @@ function ViewButton({ r, onOpen }: { r: Room; onOpen: (r: Room) => void }) {
 }
 
 /** Default layout (tablets, touch, reduced motion, no JS): a plain, stacked list. Phones get a sideways row. */
+// Phones: the whole card fits above the sticky button, so the notes give way to the one under the section heading.
 function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
   return (
     <div className="container-x">
       <div className="swipe-row md:space-y-32">
       {rooms.map((r) => (
         <Reveal as="article" key={r.id}>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-[16/10]">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-xl md:aspect-[16/10]">
             <Image
               src={r.image}
               alt={r.alt}
@@ -50,14 +51,16 @@ function Stacked({ onOpen }: { onOpen: (r: Room) => void }) {
               style={{ objectPosition: r.position }}
             />
           </div>
-          <div className="mt-6 grid gap-3 md:mt-8 md:grid-cols-12 md:gap-8">
-            <h3 className="text-[34px] leading-[1.1] tracking-[-0.015em] md:col-span-6 md:text-[48px]">{r.name}</h3>
+          <div className="mt-4 grid gap-2 md:mt-8 md:grid-cols-12 md:gap-8">
+            <h3 className="text-[28px] leading-[1.1] tracking-[-0.015em] md:col-span-6 md:text-[48px]">{r.name}</h3>
             <div className="md:col-span-6">
-              <p className="m-0 max-w-[40ch]">{r.description}</p>
-              <PlaceholderNote className="mt-3" />
-              <RoomDetails items={roomHighlights(r)} className="mt-6" />
-              <RoomPrice rate={r.nightlyRate} className="mt-6" />
-              <div className="mt-5"><ViewButton r={r} onOpen={onOpen} /></div>
+              <p className="m-0 max-w-[40ch] max-md:text-[15px] max-md:leading-[1.45]">{r.description}</p>
+              <PlaceholderNote className="mt-3 max-md:hidden" />
+              <RoomDetails items={roomHighlights(r)} className="mt-4 max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-2 md:mt-6 max-md:[&_li]:gap-2 max-md:[&_li]:text-[14px] max-md:[&_li:nth-child(n+5)]:hidden" />
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 md:mt-6 md:block">
+                <RoomPrice rate={r.nightlyRate} className="whitespace-nowrap max-md:[&>span]:hidden max-md:[&_.font-display]:text-[26px]" />
+                <div className="max-md:text-[15px] md:mt-5"><ViewButton r={r} onOpen={onOpen} /></div>
+              </div>
             </div>
           </div>
         </Reveal>

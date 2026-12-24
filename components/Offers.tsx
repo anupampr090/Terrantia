@@ -15,7 +15,7 @@ export default function Offers() {
         <div className="swipe-row md:grid md:gap-16 md:grid-cols-2 md:gap-x-12 lg:gap-x-20">
           {offers.map((o) => (
             <article key={o.id}>
-              <ClipReveal className="aspect-[4/3]">
+              <ClipReveal className="aspect-[3/2] md:aspect-[4/3]">
                 <Image
                   src={o.image}
                   alt={o.alt}
@@ -25,10 +25,10 @@ export default function Offers() {
                   className="object-cover"
                 />
               </ClipReveal>
-              <Reveal className="mt-6">
+              <Reveal className="mt-4 md:mt-6">
                 <h3 className="mb-2 text-[26px] leading-[1.2] md:text-[30px]">{o.title}</h3>
-                <p className="m-0 max-w-[30em]">{o.summary}</p>
-                <ul className="m-0 mt-6 grid list-none gap-3 p-0">
+                <p className="m-0 max-w-[30em] max-md:text-[15px] max-md:leading-[1.45]">{o.summary}</p>
+                <ul className="m-0 mt-4 grid list-none gap-2 p-0 md:mt-6 md:gap-3">
                   {o.includes.map((line) => (
                     <li key={line} className="flex items-center gap-3 text-[15px] leading-[1.35] text-body">
                       <Check size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-accent" />
@@ -36,8 +36,8 @@ export default function Offers() {
                     </li>
                   ))}
                 </ul>
-                <p className="m-0 mt-6 text-[14px] leading-[1.5] text-muted">{o.terms}</p>
-                <ArrowLink href={`/book?offer=${o.id}`} className="mt-3">Request this offer</ArrowLink>
+                <p className="m-0 mt-3 text-[14px] md:mt-6 leading-[1.5] text-muted">{o.terms}</p>
+                <ArrowLink href={`/book?offer=${o.id}`} className="mt-1 md:mt-3">Request this offer</ArrowLink>
               </Reveal>
             </article>
           ))}
