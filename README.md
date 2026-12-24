@@ -33,7 +33,7 @@ Limits to know before going live:
 
 - The file store only suits a single long-running server. Serverless hosts do not keep it, so email is the only delivery there until a database is added (see phase 2 in `plan.md`).
 - The rate limiter lives in memory, per server instance.
-- If neither the store nor email works, the guest still sees "Request received". The server logs `[booking:not-delivered]`.
+- If neither the store nor email works, the guest sees an error asking them to try again, and the server logs `[booking:not-delivered]`. On a serverless host this means the forms only work once email is configured.
 
 ## Media
 

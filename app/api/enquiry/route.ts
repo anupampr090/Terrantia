@@ -49,6 +49,10 @@ export async function POST(req: Request) {
 
   if (!stored.ok && !mail.ok) {
     console.error("[enquiry:not-delivered] an enquiry was neither stored nor mailed to the resort.");
+    return NextResponse.json(
+      { error: "We could not send your message. Please try again in a few minutes." },
+      { status: 503 },
+    );
   }
 
   return NextResponse.json({ ok: true, delivered: mail.ok });

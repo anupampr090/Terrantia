@@ -111,6 +111,10 @@ export async function POST(req: Request) {
   } else {
     // Neither stored nor mailed: say so loudly, without personal data.
     console.error(`[booking:not-delivered] ${reference} was neither stored nor mailed to the resort.`);
+    return NextResponse.json(
+      { error: "We could not send your request. Nothing was booked. Please try again in a few minutes." },
+      { status: 503 },
+    );
   }
 
   return NextResponse.json(

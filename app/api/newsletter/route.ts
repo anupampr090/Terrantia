@@ -48,6 +48,10 @@ export async function POST(req: Request) {
   if (!stored.ok && !mail.ok) {
     seen.delete(email); // let a later attempt try again
     console.error("[newsletter:not-delivered] a signup was neither stored nor mailed to the resort.");
+    return NextResponse.json(
+      { error: "We could not add you to the list. Please try again in a few minutes." },
+      { status: 503 },
+    );
   }
 
   return NextResponse.json({ ok: true, delivered: mail.ok });
