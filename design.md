@@ -81,7 +81,7 @@ The page alternates between these bands. No two adjacent bands may share a surfa
 
 | Section | Surface | Notes |
 |---|---|---|
-| Hero | Video over dark scrim | Place line, the name as the headline, one specific sentence, three facts, date search, one direct-booking perk. Not pinned |
+| Hero | Video over dark scrim | The name as the headline, one short line and the date search, nothing else. Not pinned |
 | Proof strip | Canvas | Rating summary and two award slots, labelled sample until real |
 | Intro | Canvas | One large serif sentence, plain text with one short fade |
 | Rooms | Surface (seafoam) | Pinned scene on desktop only; stacked list elsewhere |

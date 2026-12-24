@@ -4,15 +4,15 @@
 
 export const resort = {
   name: "Terrantia",
-  /** Shown above the name in the hero. */
+  /** Shown in the location section. */
   place: "Coral Bay, Southern Coast",
+  /** The one short line under the name in the hero. */
+  tagline: "Rooms and suites on a quiet bay.",
   /** One specific sentence: what it is and where. */
   descriptor: "Twenty-four rooms and suites on a quiet bay, between palm groves and open water.",
   rooms: 24,
   transfer: { minutes: 25, from: "the airport", by: "car" },
   rating: { score: 4.8, outOf: 5, count: 212, source: "guest reviews" },
-  /** The one perk named next to the date search. */
-  directPerk: "Book direct for early check-in when a room is ready.",
   awards: [
     { title: "Award name", issuer: "Awarding body", year: 2026 },
     { title: "Award name", issuer: "Awarding body", year: 2025 },
